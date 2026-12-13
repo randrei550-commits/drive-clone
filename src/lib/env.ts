@@ -6,6 +6,15 @@ const envSchema = z.object({
   DATABASE_URL: z
     .string()
     .regex(/^postgres(ql)?:\/\//, "trebuie să înceapă cu postgresql://"),
+
+  // --- T3: Better Auth ---
+  // Cheia cu care Better Auth semnează/criptează cookie-urile de sesiune.
+  BETTER_AUTH_SECRET: z.string().min(32, "minim 32 de caractere (generează-l cu crypto.randomBytes)"),
+  // URL-ul de bază al aplicației: http://localhost:3000 local, URL-ul Vercel în prod.
+  BETTER_AUTH_URL: z.url("trebuie să fie un URL complet, ex. http://localhost:3000"),
+  // Din GitHub → Settings → Developer settings → OAuth Apps.
+  GITHUB_CLIENT_ID: z.string().min(1, "lipsește"),
+  GITHUB_CLIENT_SECRET: z.string().min(1, "lipsește"),
 });
 
 // safeParse nu aruncă eroare; ne întoarce { success, data } sau { success, error }.
