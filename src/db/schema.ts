@@ -8,6 +8,10 @@ import {
   index,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { user } from "./auth-schema";
+
+// Re-exportăm tabelele Better Auth ca drizzle-kit și adapterul să le vadă dintr-un singur loc.
+export * from "./auth-schema";
 
 // Enum în Postgres: coloana acceptă DOAR aceste valori.
 export const fileStatus = pgEnum("file_status", ["pending", "ready"]);
@@ -16,8 +20,10 @@ export const folders = pgTable(
   "folders",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    // FK către `user` vine la T3, când Better Auth creează tabelul.
-    ownerId: text("owner_id").notNull(),
+    // Dacă user-ul e șters, i se șterg și folderele.
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     // NULL = folder în root. Referință către același tabel (arbore).
     parentId: uuid("parent_id").references((): AnyPgColumn => folders.id, {
       onDelete: "cascade",
@@ -36,7 +42,9 @@ export const files = pgTable(
   "files",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    ownerId: text("owner_id").notNull(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     // NULL = fișier în root.
     folderId: uuid("folder_id").references(() => folders.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
